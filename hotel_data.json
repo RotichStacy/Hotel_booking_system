@@ -1,0 +1,31 @@
+{
+    "rooms": [
+        {
+            "number": 101,
+            "type": "Standard Room",
+            "rate": 5500.0,
+            "available": true
+        },
+        {
+            "number": 102,
+            "type": "Deluxe Room",
+            "rate": 7500.0,
+            "available": false
+        },
+        {
+            "number": 103,
+            "type": "Executive Suite",
+            "rate": 12000.0,
+            "available": true
+        }
+    ],
+    "bookings": [
+        {
+            "guest": "Stacy",
+            "room": 102,
+            "nights": 7,
+            "total": 51765.0,
+            "status": "active"
+        }
+    ]
+}
