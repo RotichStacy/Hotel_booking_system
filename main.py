@@ -1,4 +1,4 @@
-# Version5 functions
+# Version6 Data Structures
 
 hotel_name = "Starshine Hotel"
 
@@ -8,8 +8,13 @@ RATE_DELUXE = 7500.00
 RATE_SUITE = 12000.00
 TAX_RATE = 0.16  # 16% tax rate
 
-room_names = ["Standard Room", "Deluxe Room", "Executive Suite"]
-room_rates = [RATE_STANDARD, RATE_DELUXE, RATE_SUITE]
+rooms = [
+    {"number": 101, "type": "Standard Room", "rate": RATE_STANDARD, "available": True},
+    {"number": 102, "type": "Deluxe Room", "rate": RATE_DELUXE, "available": True},
+    {"number": 103, "type": "Executive Suite", "rate": RATE_SUITE, "available": True},
+]
+
+bookings = []
 
 def display_welcome():
     print("====================================")
@@ -20,21 +25,25 @@ def display_menu():
     print("\n===== MAIN MENU =====")
     print("1. Book Room")
     print("2. View Rooms")
-    print("3. Exit")
-def show_rooms():
-    print("\n--- Select Room Category ---")
-    for i in range(3):
-        print(f"{i + 1}. {room_names[i]} (Ksh {room_rates[i]:.2f}/night)")
+    print("3. View Bookings")
+    print("4. Search Booking")
+    print("5. Check Out")
+    print("6. Exit")
 
-def get_room_details(room_choice):
-    if room_choice == "1":
-        return "Standard Room", RATE_STANDARD
-    elif room_choice == "2":
-        return "Deluxe Room", RATE_DELUXE
-    elif room_choice == "3":
-        return "Executive Suite", RATE_SUITE
-    else:
-        return "Unknown", 0.00
+def show_rooms(only_available=False):
+    print("\n--- Rooms ---")
+    for room in rooms:
+        if only_available and not room["available"]:
+            continue
+        status = "Available" if room["available"] else "Booked"
+        print(f"Room {room['number']} | {room['type']} | "
+              f"Ksh {room['rate']:,.2f}/night | {status}")
+        
+def find_room(number):
+    for room in rooms:
+        if room["number"] == number:
+            return room
+    return None
 
 def get_discount_rate(nights):
     discount_rate = 0.0
@@ -75,12 +84,15 @@ def print_receipt(guest_name, selected_room, nightly_rate, nights_stayed,
 def book_room():
     guest_name = input("Enter Guest Full Name: ")
 
-    show_rooms()
-    room_choice = input("Enter room choice (1, 2, or 3): ")
-    selected_room, nightly_rate = get_room_details(room_choice)
+    show_rooms(only_available=True)
+    room_number = int(input("Enter room number: "))
+    room = find_room(room_number)
 
-    if nightly_rate == 0:
-        print("\nInvalid choice selected. Please try again.")
+    if room is None:
+        print("\nRoom not found. Please try again.")
+        return 0.0
+    if not room["available"]:
+        print("\nSorry, that room is already booked.")
         return 0.0
 
     nights_stayed = int(input("Enter number of nights to stay: "))
@@ -89,10 +101,52 @@ def book_room():
         return 0.0
 
     subtotal, discount_amount, tax, total_bill = calculate_bill(
-        nightly_rate, nights_stayed)
-    print_receipt(guest_name, selected_room, nightly_rate, nights_stayed,
+        room["rate"], nights_stayed)
+    print_receipt(guest_name, room["type"], room["rate"], nights_stayed,
                   subtotal, discount_amount, tax, total_bill)
+
+    room["available"] = False
+    bookings.append({
+        "guest": guest_name,
+        "room": room_number,
+        "nights": nights_stayed,
+        "total": total_bill,
+        "status": "active"
+    })
     return total_bill
+
+def view_bookings():
+    print("\n--- All Bookings ---")
+    if len(bookings) == 0:
+        print("No bookings yet.")
+        return
+    for b in bookings:
+        print(f"Room {b['room']} | {b['guest']} | {b['nights']} night(s) | "
+              f"Ksh {b['total']:,.2f} | {b['status']}")
+
+
+def search_booking():
+    term = input("Enter guest name to search: ").lower()
+    found = False
+    for b in bookings:
+        if term in b["guest"].lower():
+            print(f"Room {b['room']} | {b['guest']} | {b['nights']} night(s) | "
+                  f"{b['status']}")
+            found = True
+    if not found:
+        print("No matching booking found.")
+
+
+def check_out():
+    room_number = int(input("Enter room number to check out: "))
+    for b in bookings:
+        if b["room"] == room_number and b["status"] == "active":
+            b["status"] = "completed"
+            find_room(room_number)["available"] = True
+            print(f"\n{b['guest']} has checked out. "
+                  f"Room {room_number} is now available.")
+            return
+    print("\nNo active booking found for that room.")
 
 def show_summary(bookings_made, total_revenue):
     print(f"\nBookings made: {bookings_made}")
@@ -107,7 +161,7 @@ def main():
 
     while True:
         display_menu()
-        menu_choice = input("Choose an option (1-3): ")
+        menu_choice = input("Choose an option (1-6): ")
 
         if menu_choice == "1":
             bill = book_room()
@@ -117,11 +171,16 @@ def main():
         elif menu_choice == "2":
             show_rooms()
         elif menu_choice == "3":
+            view_bookings()
+        elif menu_choice == "4":
+            search_booking()
+        elif menu_choice == "5":
+            check_out()
+        elif menu_choice == "6":
             show_summary(bookings_made, total_revenue)
             break
         else:
-            print("\nInvalid menu choice. Please enter 1, 2 or 3.")
-
+            print("\nInvalid menu choice. Please enter a number from 1 to 6.")
 
 main()
 
