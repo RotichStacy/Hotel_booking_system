@@ -19,10 +19,31 @@ rooms = [
 
 bookings = []
 
-def save_data():
-    with open(DATA_FILE, "w") as file:
-        json.dump({"rooms": rooms, "bookings": bookings}, file, indent=4)
+def get_int(prompt, minimum=1, maximum=None):
+    while True:
+        try:
+            value = int(input(prompt))
+            if value < minimum or (maximum is not None and value > maximum):
+                print("Value out of range. Please try again.")
+                continue
+            return value
+        except ValueError:
+            print("Invalid input. Please enter a whole number.")
 
+
+def get_text(prompt):
+    while True:
+        text = input(prompt).strip()
+        if text:
+            return text
+        print("This field cannot be empty.")
+
+def save_data():
+    try:
+        with open(DATA_FILE, "w") as file:
+            json.dump({"rooms": rooms, "bookings": bookings}, file, indent=4)
+    except OSError:
+        print("Warning: could not save data to file.")
 
 def load_data():
     global rooms, bookings
@@ -34,6 +55,8 @@ def load_data():
         print("Saved data loaded.")
     except FileNotFoundError:
         print("No saved data found. Starting fresh.")
+    except (json.JSONDecodeError, KeyError):
+        print("Data file is damaged. Starting fresh.")
 
 def display_welcome():
     print("====================================")
@@ -101,10 +124,10 @@ def print_receipt(guest_name, selected_room, nightly_rate, nights_stayed,
     print("="*40)
 
 def book_room():
-    guest_name = input("Enter Guest Full Name: ")
+    guest_name = get_text("Enter Guest Full Name: ")
 
     show_rooms(only_available=True)
-    room_number = int(input("Enter room number: "))
+    room_number = get_int("Enter room number: ")
     room = find_room(room_number)
 
     if room is None:
@@ -114,10 +137,7 @@ def book_room():
         print("\nSorry, that room is already booked.")
         return 0.0
 
-    nights_stayed = int(input("Enter number of nights to stay: "))
-    if nights_stayed <= 0:
-        print("\nError: Stay duration must be at least 1 night.")
-        return 0.0
+    nights_stayed = get_int("Enter number of nights to stay (1-30): ", 1, 30)
 
     subtotal, discount_amount, tax, total_bill = calculate_bill(
         room["rate"], nights_stayed)
@@ -145,7 +165,7 @@ def view_bookings():
 
 
 def search_booking():
-    term = input("Enter guest name to search: ").lower()
+    term = get_text("Enter guest name to search: ").lower()
     found = False
     for b in bookings:
         if term in b["guest"].lower():
@@ -157,7 +177,7 @@ def search_booking():
 
 
 def check_out():
-    room_number = int(input("Enter room number to check out: "))
+    room_number = get_int("Enter room number to check out: ")
     for b in bookings:
         if b["room"] == room_number and b["status"] == "active":
             b["status"] = "completed"

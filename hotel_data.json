@@ -10,7 +10,7 @@
             "number": 102,
             "type": "Deluxe Room",
             "rate": 7500.0,
-            "available": false
+            "available": true
         },
         {
             "number": 103,
@@ -19,13 +19,5 @@
             "available": true
         }
     ],
-    "bookings": [
-        {
-            "guest": "Stacy",
-            "room": 102,
-            "nights": 7,
-            "total": 51765.0,
-            "status": "active"
-        }
-    ]
+    "bookings": []
 }
