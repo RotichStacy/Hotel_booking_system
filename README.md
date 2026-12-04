@@ -1,17 +1,52 @@
-# Hotel_booking_system
-Hotel Room Booking System
-Application Name: Starshine Hotel 
-Problem Statement: Small hotels and guest houses often use notebooks and/or unorganized spreadsheet files to book their rooms, which results in double bookings, missing information, time-consuming search of the guest’s booking, and difficulties in calculating the bill.
-Target users: Hotel Receptionist/Administrator.
-Goal: To allow the Receptionist to handle rooms and booking using a single menu driven application. It should avoid double booking, calculate costs automatically, and save information across sessions.
-Proposed Features:
-•	Add a new room (Room Number, Type of Room, Price per Night)
-•	Display all available rooms with status
-•	Book a room for a particular guest (Guest Name, Contact No, Number of Nights)
-•	Search booking by Guest Name/Room Number
-•	Check out the guest and generate total Bill with a long stay discount
-•	Cancel the booking
-•	Generate a small report (Occupancy and Total Income)
-•	Automatic saving and loading of data from file Expected input: Menu choice, room number, room type, price, guest name, phone number, number of nights.
-Expected input: Menu choice, room number, room type, price, guest name, phone number, number of nights.
-Expected output: Formatted room and booking tables, confirmation messages, error messages for invalid input, a bill summary, and an occupancy and revenue report.
+# Starshine Hotel Room Booking System
+
+A Python command-line application for managing hotel room bookings.
+It was built step by step over the semester as an individual project.
+
+# Problem it solves
+Booking rooms by hand is slow and leads to double bookings and billing
+mistakes. This program lets a receptionist manage rooms and bookings from
+one menu and keeps the records between sessions.
+
+# Features:
+- Book a room for a guest
+- View all rooms and whether each is available or booked
+- View all bookings
+- Search for a booking by guest name
+- Check a guest out and free the room
+- Automatic bill with tax (16%) and long-stay discounts
+  (5% for 4 to 6 nights, 15% for 7 or more nights)
+- Data saved to a file and loaded when the program starts
+- Input validation and error handling
+# Requirements
+- Python 3.10 or newer (built with Python 3.14)
+- No extra libraries are needed
+# How to run
+1. Open a terminal in the project folder (the one containing `main.py`).
+2. Run: At the top right corner an inverted triangle button is used to run
+## How to use
+Choose an option from the menu by typing its number and pressing Enter.
+Follow the prompts for guest name, room number and number of nights.
+
+# Project structure
+    main.py                  Menu and main program loop
+    modules/
+        config.py            Settings: hotel name, rates, tax, data file
+        storage.py           Rooms and bookings data, save and load
+        validation.py        Input checking (get_int, get_text)
+        billing.py           Discount, bill calculation and receipt
+        rooms.py             Show and find rooms
+        bookings.py          Book, view, search and check out
+    data/                    Saved data (hotel_data.json is created here)
+    versions/versions                Version 1 to 9 showing development history
+    screenshots/             Evidence of the running application
+    testing/                 Test results
+
+# Development history
+The `versions/versions` folder and the Git commit history show how my program
+grew from a basic script (Version 1) to the final modular application
+(Version 9). See `dev_log.md` for the development log.
+
+# Author
+ROTICH STACY JERONO
+202608298
